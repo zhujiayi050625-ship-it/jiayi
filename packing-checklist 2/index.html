@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f6f4ee">
+<title>澳洲 · 新西兰行李清单</title>
+<style>
+:root{--ink:#183b3b;--green:#27645e;--mint:#e7f0e8;--cream:#f6f4ee;--paper:#fffdfa;--orange:#dd7054;--line:#e5e2da;--muted:#71807b}*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft Yahei",sans-serif}.hero{padding:34px max(20px,calc((100vw - 900px)/2)) 42px;background:linear-gradient(120deg,#153d3b,#28645c);color:white}.eyebrow{font-size:12px;letter-spacing:.16em;opacity:.78}.hero h1{font:clamp(34px,7vw,56px)/1.1 Georgia,"Songti SC",serif;margin:20px 0 10px}.hero p{margin:0;color:#e4eee7}.wrap{max-width:900px;margin:auto;padding:22px 18px 56px}.summary{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:15px 17px;background:var(--paper);border:1px solid var(--line);border-radius:16px}.count{font-weight:750;color:var(--green)}.actions{display:flex;gap:8px;flex-wrap:wrap}.btn{border:1px solid #cddbd1;background:white;color:var(--green);padding:8px 12px;border-radius:10px;font:inherit;font-size:14px;cursor:pointer}.btn.primary{background:var(--green);border-color:var(--green);color:#fff}.progress{height:7px;background:#e5e9e3;border-radius:8px;overflow:hidden;margin:12px 0 22px}.progress span{display:block;height:100%;width:0;background:var(--orange);transition:width .2s}.section{margin:22px 0}.section h2{font:26px/1.25 Georgia,"Songti SC",serif;margin:0 0 10px}.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:8px 17px}.item{display:flex;align-items:flex-start;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.item input{width:19px;height:19px;margin:4px 0 0;accent-color:var(--green);flex:0 0 auto}.item [contenteditable]{flex:1;min-width:0;outline:0;border-radius:5px}.item [contenteditable]:focus{box-shadow:0 0 0 2px #b5d2c2}.item.done [contenteditable]{color:#89938e;text-decoration:line-through}.remove{border:0;background:none;color:#9b6b5a;cursor:pointer;font-size:20px;line-height:1;padding:1px 4px}.add-row{display:flex;gap:8px;margin-top:10px}.add-row input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit}.note{font-size:13px;color:var(--muted);margin:22px 2px 0}.hidden{display:none!important}@media(max-width:560px){.hero{padding-top:28px}.wrap{padding-left:13px;padding-right:13px}.summary{align-items:flex-start}.card{padding:6px 13px}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="eyebrow">TRAVEL PREP · 2027</div><h1>澳洲＋新西兰<br>一份行李清单</h1><p>两国通用物品只列一次；海岛、自驾和出发前核对单独归类。</p></header>
+<main class="wrap">
+<div class="summary"><div><div class="count" id="count">已完成 0 / 0 项</div><div class="note" style="margin:2px 0 0">勾选状态和自定义内容自动保存在本机浏览器</div></div><div class="actions"><button class="btn" id="addSection">＋ 添加分类</button><button class="btn" id="reset">重置勾选</button><button class="btn primary" onclick="window.print()">打印清单</button></div></div>
+<div class="progress"><span id="bar"></span></div>
+<div id="sections"></div>
+<p class="note">入境食品、药品和户外装备要求请出发前查官方规定并如实申报；跳伞、出海及航空行李限制以运营方最新说明为准。</p>
+</main>
+<script>
+const legacy=[
+['随身包：飞行与重要物品',['护照、签证／电子签证资料、机票和住宿订单（存离线备份）','钱包、银行卡、少量澳元／纽币','手机、充电线、充电宝（按航空规定随身携带）','常用药和少量应急药、眼镜／隐形眼镜用品','一套换洗衣物、薄外套、洗漱小包','颈枕、耳塞、眼罩（夜航用）','食品、药品、户外鞋及相关入境申报资料；不确定就申报并现场询问']],
+['衣物与鞋',['轻薄、透气、快干的日常衣物','薄外套／防风层（海边、船上和南岛早晚）','舒适步行鞋或运动鞋','防滑凉鞋或涉水鞋','泳衣、替换衣物、轻便沙滩巾','帽子、太阳镜、长袖防晒衣','悉尼除夕牛排晚餐可穿的整洁衣物','脏衣袋、袜子和内衣；少量洗衣用品']],
+['海岛、浮潜与跳伞日',['防晒霜、润唇膏、防晒帽、太阳镜','泳衣、快干衣物、备用内衣和小毛巾','晕船药（如平时容易晕船，按说明准备）','防水手机袋、密封袋、湿衣袋','跳伞穿稳固舒适的鞋；避免裙装、拖鞋和易掉落饰品','船票、集合地址和活动联系方式截图','向 SkyOne 确认手机、相机和眼镜携带规定']],
+['南岛与自驾',['驾照及租车要求的英文翻译／国际驾照文件（按租车公司要求核对）','车辆订单、保险资料、驾驶人信息','手机支架、车载充电线','离线地图或已下载的地图区域','纸巾、湿巾、垃圾袋、饮用水和零食','轻便雨衣／防水外套、保暖中层、备用鞋袜','防晒用品；长途驾驶时方便取用','观星装备（可选；先看天气和住宿周边条件）']],
+['电子与洗漱',['澳洲／新西兰适用的 I 型电源转换插头','多口充电器、充电线','相机、存储卡（如需要）','牙刷、护肤品、常用洗漱用品','防蚊用品','备用锂电池和充电宝放随身行李；遵守航空规定']],
+['出发前特别核对',['航空公司托运行李、随身液体和充电宝限制','药品是否需要原包装、处方或英文说明','澳洲与新西兰入境申报要求；食品、植物制品、肉类、种子和户外鞋具尤其核查','两段租车的驾驶证件、保险、接送地点及还车时间','2/7 大堡礁和 2/8 跳伞的集合时间、装备要求及天气取消规则','护照、订单、保险、租车和紧急联系人离线备份，并给同行人留一份']]
+];
+const legacyItem=(section,item)=>legacy[section][1][item];
+const packing=[
+['证件、钱款与随身包',[
+  ['护照、澳新签证／电子签证资料、机票和住宿订单（存离线备份）',legacyItem(0,0)],
+  legacyItem(0,1),legacyItem(0,5),'随身备用：一套换洗衣物和小份洗漱用品（从衣物和洗漱包中分装）']],
+['衣物、鞋与防风保暖',[
+  legacyItem(1,0),'内衣、袜子、睡衣和脏衣袋；洗衣用品按需带',legacyItem(1,2),
+  ['防风防雨外套＋保暖中层（船上和南岛早晚用）；另备干袜',legacyItem(1,1),legacyItem(3,5)],legacyItem(1,6)]],
+['洗漱、药品与防晒',[
+  legacyItem(4,3),legacyItem(0,3),'防晒霜、防晒润唇膏、帽子、太阳镜和长袖防晒衣',legacyItem(4,4),legacyItem(2,2)]],
+['手机、充电与网络',[
+  ['手机、充电线、多口充电器、充电宝；充电宝和备用锂电池随身携带',legacyItem(0,2),legacyItem(4,1),legacyItem(4,5)],
+  legacyItem(4,0),'澳新流量卡／漫游方案（按需）',legacyItem(4,2)]],
+['海岛与跳伞日小包 · 汉密尔顿岛',[
+  ['泳衣、轻便毛巾和下水后的换洗衣物',legacyItem(1,4),legacyItem(2,1)],legacyItem(1,3),legacyItem(2,3),legacyItem(2,6)]],
+['自驾与户外 · 墨尔本及新西兰南岛',[
+  legacyItem(3,0),legacyItem(3,1),legacyItem(3,2),legacyItem(3,3),
+  '车上备纸巾、湿巾和垃圾袋；饮用水和路餐到当地再买',legacyItem(3,7)]],
+['出发前核对 · 不用装进行李',[
+  legacyItem(5,0),legacyItem(5,1),
+  ['核对澳洲和新西兰入境申报要求：食品、药品和户外鞋具按规定如实申报，不确定就询问',legacyItem(0,6),legacyItem(5,2)],
+  legacyItem(5,3),legacyItem(5,4),legacyItem(2,5),legacyItem(2,4),
+  '给同行人留一份关键订单、保险和紧急联系人信息']]
+];
+const key='au-nz-packing-checklist-v2';
+const normalize=(sections)=>sections.map(([title,items])=>[title,items.map(item=>typeof item==='string'?{text:item,done:false}:item)]);
+function readSaved(storageKey){
+  try{return JSON.parse(localStorage.getItem(storageKey))}catch{return null}
+}
+function reorganize(previous){
+  const oldSections=normalize(previous||[]);
+  const completed=new Set(oldSections.flatMap(([,items])=>items.filter(item=>item.done).map(item=>item.text)));
+  const reorganized=packing.map(([title,items])=>[title,items.map(entry=>{
+    const [text,...sources]=typeof entry==='string'?[entry,entry]:entry;
+    return {text,done:sources.length>0&&sources.every(source=>completed.has(source))};
+  })]);
+  const originalTexts=new Set(legacy.flatMap(([,items])=>items));
+  for(const [title,items] of oldSections){
+    if(!legacy.some(([name])=>name===title)){
+      reorganized.push([title,items]);
+      continue;
+    }
+    const customItems=items.filter(item=>!originalTexts.has(item.text));
+    if(customItems.length)reorganized.push([`自定义 · ${title}`,customItems]);
+  }
+  return reorganized;
+}
+let data=readSaved(key)||reorganize(readSaved('au-nz-packing-checklist-v1'));
+const root=document.querySelector('#sections');
+function save(){localStorage.setItem(key,JSON.stringify(data));render()}
+function update(){const boxes=[...document.querySelectorAll('.item input')],done=boxes.filter(x=>x.checked).length;document.querySelector('#count').textContent=`已完成 ${done} / ${boxes.length} 项`;document.querySelector('#bar').style.width=boxes.length?`${done/boxes.length*100}%`:'0%'}
+function render(){root.innerHTML='';data.forEach((section,si)=>{const block=document.createElement('section');block.className='section';const heading=document.createElement('h2');heading.contentEditable='true';heading.spellcheck=false;heading.textContent=section[0];heading.addEventListener('blur',()=>{data[si][0]=heading.textContent.trim()||'未命名分类';save()});const card=document.createElement('div');card.className='card';section[1].forEach((item,ii)=>{const row=document.createElement('div');row.className='item'+(item.done?' done':'');const check=document.createElement('input');check.type='checkbox';check.checked=!!item.done;check.setAttribute('aria-label','勾选项目');check.addEventListener('change',()=>{data[si][1][ii].done=check.checked;row.classList.toggle('done',check.checked);update();localStorage.setItem(key,JSON.stringify(data))});const text=document.createElement('div');text.contentEditable='true';text.spellcheck=false;text.textContent=typeof item==='string'?item:item.text;text.addEventListener('blur',()=>{const old=data[si][1][ii];data[si][1][ii]=typeof old==='string'?text.textContent.trim():{text:text.textContent.trim(),done:old.done};localStorage.setItem(key,JSON.stringify(data))});const del=document.createElement('button');del.className='remove';del.type='button';del.textContent='×';del.title='删除项目';del.addEventListener('click',()=>{data[si][1].splice(ii,1);save()});row.append(check,text,del);card.append(row)});const add=document.createElement('div');add.className='add-row';const input=document.createElement('input');input.placeholder='添加一项…';const button=document.createElement('button');button.className='btn';button.type='button';button.textContent='添加';button.addEventListener('click',()=>{const value=input.value.trim();if(value){data[si][1].push({text:value,done:false});save()}});input.addEventListener('keydown',e=>{if(e.key==='Enter')button.click()});add.append(input,button);block.append(heading,card,add);root.append(block)});update()}
+document.querySelector('#reset').addEventListener('click',()=>{if(confirm('只清除勾选状态，保留你编辑和添加的文字？')){data=data.map(([title,items])=>[title,items.map(item=>typeof item==='string'?item:{...item,done:false})]);save()}});
+document.querySelector('#addSection').addEventListener('click',()=>{data.push(['新分类',[]]);save();const heads=root.querySelectorAll('.section h2');heads[heads.length-1].focus();document.execCommand('selectAll',false,null)});
+render();
+</script>
+</body>
+</html>
